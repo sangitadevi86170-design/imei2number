@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">IMEI TrackPro - Live IMEI-to-Mobile Tracking</title>
+  <meta name="description" content="Direct No-Login IMEI to Mobile Number Tracker powered by Private RTDB">
+  <meta name="theme-color" content="#0a0f1d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
+  
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEMES (Dark & Light)
+       ========================================================================== */
+    :root {
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+      /* Dark Theme (Default) */
+      --bg-primary: #0a0f1d;
+      --bg-secondary: #0f172a;
+      --bg-tertiary: #1e293b;
+      --card-bg: rgba(15, 23, 42, 0.82);
+      --card-border: rgba(56, 189, 248, 0.18);
+      --card-border-glow: rgba(56, 189, 248, 0.4);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --accent-cyan: #06b6d4;
+      --accent-cyan-glow: rgba(6, 182, 212, 0.35);
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-emerald-glow: rgba(16, 185, 129, 0.35);
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      
+      --input-bg: rgba(2, 6, 23, 0.7);
+      --input-border: rgba(148, 163, 184, 0.2);
+      --input-focus: #06b6d4;
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+      --shadow-glow: 0 0 30px rgba(6, 182, 212, 0.25);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(203, 213, 225, 0.85);
+      --card-border-glow: rgba(6, 182, 212, 0.5);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      
+      --accent-cyan: #0891b2;
+      --accent-cyan-glow: rgba(8, 145, 178, 0.2);
+      --accent-blue: #2563eb;
+      --accent-emerald: #059669;
+      --accent-emerald-glow: rgba(5, 150, 105, 0.2);
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --input-focus: #0891b2;
+      
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 10px 25px -3px rgba(0, 0, 0, 0.08);
+      --shadow-glow: 0 0 25px rgba(8, 145, 178, 0.15);
+    }
+
+    /* ==========================================================================
+       GLOBAL STYLES & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-full);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       CONTAINER & GRID LAYOUT
+       ========================================================================== */
+    .app-container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    header.top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 0;
+      margin-bottom: 24px;
+      transition: var(--transition);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 20px;
+      box-shadow: 0 0 15px var(--accent-cyan-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text .developer-badge {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .developer-badge span.dev-name {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* RTDB Status Indicator */
+    .rtdb-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      position: relative;
+    }
+
+    .status-dot.connected {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .status-dot.connected::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pulseDot 2s infinite ease-out;
+    }
+
+    @keyframes pulseDot {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: var(--transition);
+    }
+
+    .btn-icon:hover {
+      background: var(--card-border-glow);
+      color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       DISCLAIMER BANNER
+       ========================================================================== */
+    .disclaimer-banner {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), rgba(59, 130, 246, 0.1));
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .disclaimer-banner strong {
+      color: var(--text-primary);
+    }
+
+    .disclaimer-banner .btn-close-banner {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .disclaimer-banner .btn-close-banner:hover {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE & CARDS
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      opacity: 0.4;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+    }
+
+    .badge-signature {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--accent-cyan);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       TRACKER INPUT FORM
+       ========================================================================== */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .digit-counter {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      transition: var(--transition);
+    }
+
+    .digit-counter.valid {
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .digit-counter.warning {
+      color: var(--accent-amber);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-left {
+      position: absolute;
+      left: 16px;
+      color: var(--text-muted);
+      font-size: 18px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .custom-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 2px solid var(--input-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 14px 48px;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .custom-input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 4px var(--accent-cyan-glow);
+    }
+
+    .input-actions-right {
+      position: absolute;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-chip {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: var(--transition);
+    }
+
+    .btn-chip:hover {
+      background: var(--card-border-glow);
+      color: var(--accent-cyan);
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 640px) {
+      .secondary-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .date-input {
+      font-size: 0.95rem;
+      padding: 11px 14px 11px 42px;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-primary-action {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 4px 20px var(--accent-cyan-glow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary-action:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(6, 182, 212, 0.45);
+    }
+
+    .btn-primary-action:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary-action:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+    }
+
+    .validation-hint {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .validation-hint.error {
+      color: var(--accent-rose);
+    }
+
+    /* ==========================================================================
+       RADAR SCANNER & PROCESSING STATE
+       ========================================================================== */
+    .processing-container {
+      display: none;
+      padding: 24px 0 10px 0;
+      text-align: center;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    .processing-container.active {
+      display: block;
+    }
+
+    /* Radar Graphic */
+    .radar-wrapper {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, rgba(15, 23, 42, 0.6) 70%);
+      border: 2px solid rgba(6, 182, 212, 0.4);
+      box-shadow: 0 0 35px var(--accent-cyan-glow);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(6, 182, 212, 0.3);
+    }
+    .radar-ring.r1 { width: 55px; height: 55px; }
+    .radar-ring.r2 { width: 105px; height: 105px; }
+    .radar-ring.r3 { width: 150px; height: 150px; }
+
+    .radar-crosshair-h {
+      position: absolute;
+      width: 100%;
+      height: 1px;
+      background: rgba(6, 182, 212, 0.2);
+    }
+    .radar-crosshair-v {
+      position: absolute;
+      height: 100%;
+      width: 1px;
+      background: rgba(6, 182, 212, 0.2);
+    }
+
+    .radar-sweep {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      top: 0;
+      left: 50%;
+      transform-origin: 0% 100%;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.65) 0%, rgba(6, 182, 212, 0) 70%);
+      border-radius: 100% 0 0 0;
+      animation: radarRotate 2.2s linear infinite;
+    }
+
+    @keyframes radarRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .radar-center-blip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 15px #ffffff, 0 0 25px var(--accent-cyan);
+      z-index: 5;
+      animation: pulseBlip 1.1s infinite alternate;
+    }
+
+    @keyframes pulseBlip {
+      from { transform: scale(0.85); opacity: 0.7; }
+      to { transform: scale(1.3); opacity: 1; }
+    }
+
+    /* Live Countdown & Request Badge */
+    .timer-badge-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .request-id-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .countdown-timer-box {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent-amber);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-stage-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .status-sub-pipeline {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .pipeline-chips {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .pipeline-chip {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pipeline-chip.active {
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .pipeline-chip.complete {
+      color: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .btn-cancel-scan {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--accent-rose);
+      padding: 10px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-cancel-scan:hover {
+      background: rgba(244, 63, 94, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       RESULT CARD (Live Responder Output)
+       ========================================================================== */
+    .result-container {
+      display: none;
+      animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .result-container.active {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-hero-box {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(6, 182, 212, 0.15);
+    }
+
+    .result-hero-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .result-phone-number {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.06em;
+      margin: 8px 0;
+      word-break: break-all;
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    .result-hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn-copy-main {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.3);
+    }
+
+    .btn-copy-main:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+
+    /* Grid of parsed details */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .detail-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: var(--transition);
+    }
+
+    .detail-card:hover {
+      border-color: var(--card-border-glow);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .detail-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-value {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .detail-value.highlight-tag {
+      color: var(--accent-emerald);
+    }
+
+    .report-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+
+    .report-stamp {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .report-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-border-glow);
+      color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       SEARCH HISTORY (Local Storage)
+       ========================================================================== */
+    .history-section {
+      margin-top: 10px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .history-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-text-danger {
+      background: none;
+      border: none;
+      color: var(--accent-rose);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .btn-text-danger:hover {
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      transition: var(--transition);
+    }
+
+    .history-item:hover {
+      border-color: var(--card-border-glow);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .history-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-imei {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .history-phone {
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .history-date {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-hist-action {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .btn-hist-action:hover {
+      color: var(--accent-cyan);
+      background: var(--card-border-glow);
+    }
+
+    .btn-hist-action.delete:hover {
+      color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    .empty-history-text {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer.app-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      padding: 24px 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .footer-stamp {
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+    }
+
+    .footer-disclaimer {
+      max-width: 450px;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       SETTINGS / BRANDING MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATIONS
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent-cyan);
+      box-shadow: var(--shadow-md);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideInRight 0.25s ease-out;
+      max-width: 380px;
+    }
+
+    .toast.success { border-left-color: var(--accent-emerald); }
+    .toast.error { border-left-color: var(--accent-rose); }
+    .toast.warning { border-left-color: var(--accent-amber); }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ==========================================================================
+       SOURCE PROTECTION & PERSONAL DM OVERLAY (@FindToMyName)
+       ========================================================================== */
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea, code, .result-phone-number, .detail-value, .history-imei, .history-phone {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    .protect-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(6, 10, 22, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .protect-overlay.active {
+      display: flex;
+    }
+
+    .protect-card {
+      max-width: 460px;
+      width: 100%;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(10, 15, 29, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(6, 182, 212, 0.18);
+      color: #f8fafc;
+    }
+
+    .protect-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .protect-card h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .protect-card p {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    .protect-handle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      margin-bottom: 20px;
+    }
+
+    .protect-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-dm-telegram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-dm-telegram:hover {
+      transform: translateY(-1px);
+    }
+
+    .protect-sub-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-protect-secondary {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-protect-secondary:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- ==========================================================================
+       STICKY TOP NAVIGATION
+       ========================================================================== -->
+  <header class="top-nav">
+    <div class="app-container">
+      <div class="nav-inner">
+        
+        <!-- Brand & Signature -->
+        <a href="#" class="brand-section">
+          <div class="brand-logo">📡</div>
+          <div class="brand-text">
+            <h1 id="ui-website-name">IMEI TrackPro</h1>
+            <div class="developer-badge">
+              <span>Developed by</span>
+              <span class="dev-name" id="ui-dev-name">gsmanwarul</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Header Controls & RTDB Status -->
+        <div class="header-actions">
+          
+          <!-- Live RTDB Connected Indicator -->
+          <div class="rtdb-status-pill" id="rtdb-status-pill" title="Firebase RTDB Node: asia-southeast1">
+            <div class="status-dot" id="rtdb-status-dot"></div>
+            <span id="rtdb-status-text">RTDB Connecting...</span>
+          </div>
+
+          <!-- Settings Button -->
+          <button class="btn-icon" id="btn-open-settings" title="Branding & Website Settings">
+            ⚙️
+          </button>
+
+          <!-- Light / Dark Theme Switcher -->
+          <button class="btn-icon" id="btn-theme-toggle" title="Toggle Light/Dark Theme">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================== -->
+  <main class="app-container">
+
+    <!-- Quick Disclaimer Banner -->
+    <div class="disclaimer-banner" id="disclaimer-banner">
+      <div>
+        <strong>Direct No-Login Web Tracker:</strong> Powered by Private Firebase RTDB (<code style="font-family:var(--font-mono); color:var(--accent-cyan);">gsmanwarul</code> backbone). Real-time GSMA HLR/VLR mobile detection without authentication barriers.
+      </div>
+      <button class="btn-close-banner" id="btn-close-banner" title="Dismiss Notice">&times;</button>
+    </div>
+
+    <!-- Main Workspace Cards -->
+    <div class="workspace-grid">
+      
+      <!-- Tracker Input Card -->
+      <section class="card" id="tracker-card">
+        
+        <div class="card-header">
+          <h2>
+            <span>🔍</span>
+            <span>Live IMEI Query Terminal</span>
+          </h2>
+          <div class="badge-signature" id="ui-badge-signature">
+            RTDB: gsmanwarul
+          </div>
+        </div>
+
+        <form id="imei-track-form" onsubmit="return false;">
+          
+          <!-- Primary IMEI Input Row -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="imei-input" class="form-label">
+                <span>15-Digit Device IMEI</span>
+                <span style="color:var(--accent-rose);">*</span>
+              </label>
+              <span class="digit-counter" id="imei-counter">0 / 15</span>
+            </div>
+
+            <div class="input-wrapper">
+              <div class="input-icon-left">📱</div>
+              <input 
+                type="text" 
+                id="imei-input" 
+                class="custom-input" 
+                placeholder="Enter 15-digit numeric IMEI..." 
+                maxlength="15" 
+                autocomplete="off" 
+                spellcheck="false" 
+                inputmode="numeric"
+                required
+              />
+              <div class="input-actions-right">
+                <button type="button" class="btn-chip" id="btn-paste-imei" title="Paste from Clipboard">
+                  📋 Paste
+                </button>
+                <button type="button" class="btn-chip" id="btn-clear-imei" title="Clear Field" style="display:none;">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="validation-hint" id="imei-validation-hint">
+              <span>ℹ️</span>
+              <span id="imei-hint-text">Standard 15-digit TAC + Serial + Luhn checksum digits required.</span>
+            </div>
+          </div>
+
+          <!-- Secondary Row: Optional Activation Date & Demo Filler -->
+          <div class="secondary-row">
+            <div>
+              <div class="label-row">
+                <label for="activation-date-input" class="form-label">
+                  <span>Activation Date (Optional)</span>
+                </label>
+              </div>
+              <div class="input-wrapper">
+                <div class="input-icon-left">📅</div>
+                <input 
+                  type="text" 
+                  id="activation-date-input" 
+                  class="custom-input date-input" 
+                  placeholder="DD-MM-YYYY (e.g. 12-03-2025)" 
+                  value="12-03-2025"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div class="label-row">
+                <span class="form-label">Quick Testing Assistant</span>
+              </div>
+              <div style="display:flex; gap:8px; height: 48px; align-items:center;">
+                <button type="button" class="btn-chip" id="btn-demo-imei" style="flex:1; height:100%; justify-content:center;">
+                  🎲 Fill Sample IMEI
+                </button>
+                <button type="button" class="btn-chip" id="btn-simulate-responder" style="height:100%; justify-content:center;" title="Simulate Second Responder in RTDB for Testing">
+                  🧪 Test Responder
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="btn-track" class="btn-primary-action" disabled>
+            <span>📡</span>
+            <span id="btn-track-text">Track Mobile Number</span>
+          </button>
+
+        </form>
+
+        <!-- ==================================================================
+             LIVE PROCESSING SCANNER (90s Countdown & Radar)
+             ================================================================== -->
+        <div class="processing-container" id="processing-view">
+          
+          <!-- Radar Scanning Animation -->
+          <div class="radar-wrapper">
+            <div class="radar-ring r1"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="radar-crosshair-h"></div>
+            <div class="radar-crosshair-v"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-center-blip"></div>
+          </div>
+
+          <!-- Badges: Request ID & 90s Countdown -->
+          <div class="timer-badge-container">
+            <div class="request-id-badge" id="badge-request-id" title="Click to copy Request ID">
+              <span>🆔</span>
+              <span id="txt-request-id">req_...</span>
+            </div>
+
+            <div class="countdown-timer-box" id="box-countdown-timer">
+              <span>⏳</span>
+              <span id="txt-countdown">90s</span>
+            </div>
+          </div>
+
+          <!-- Stage Description -->
+          <div class="status-stage-text" id="txt-stage-status">
+            Dispatching tracking request to RTDB...
+          </div>
+          <div class="status-sub-pipeline" id="txt-stage-sub">
+            Listening for external Second Responder node response...
+          </div>
+
+          <!-- Realtime Pipeline indicators -->
+          <div class="pipeline-chips">
+            <div class="pipeline-chip active" id="chip-p1">1. HTTP PUT Dispatched</div>
+            <div class="pipeline-chip" id="chip-p2">2. EventSource (SSE) Active</div>
+            <div class="pipeline-chip" id="chip-p3">3. Polling Engine (750ms)</div>
+            <div class="pipeline-chip" id="chip-p4">4. Responder Reply</div>
+          </div>
+
+          <!-- Cancel Scan Button -->
+          <button type="button" class="btn-cancel-scan" id="btn-cancel-scan">
+            <span>⏹</span>
+            <span>Cancel Tracking Query</span>
+          </button>
+
+        </div>
+
+        <!-- ==================================================================
+             LIVE RESULT CARD (When Responder replies SUCCESS)
+             ================================================================== -->
+        <div class="result-container" id="result-view">
+          
+          <!-- Hero Box: Active Mobile Number -->
+          <div class="result-hero-box">
+            <div class="result-hero-label">✅ Live Verified Active Mobile Number</div>
+            <div class="result-phone-number" id="res-mobile-number">+-- ----- -----</div>
+            <div class="result-hero-actions">
+              <button class="btn-copy-main" id="btn-copy-mobile">
+                <span>📋</span>
+                <span id="btn-copy-mobile-text">Copy Mobile Number</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Parsed Data Grid -->
+          <div class="details-grid">
+            
+            <div class="detail-card">
+              <div class="detail-title">📶 Network Carrier</div>
+              <div class="detail-value" id="res-carrier">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">📍 Telecom Circle / State</div>
+              <div class="detail-value" id="res-circle">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">📱 Device Hardware</div>
+              <div class="detail-value" id="res-device">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">⚡ Network Generation</div>
+              <div class="detail-value highlight-tag" id="res-network-type">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">🔒 Masked IMSI</div>
+              <div class="detail-value" style="font-family:var(--font-mono);" id="res-imsi">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">🗓 Activation Date</div>
+              <div class="detail-value" id="res-activation-date">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">🔖 Request ID</div>
+              <div class="detail-value" style="font-family:var(--font-mono); font-size:0.85rem;" id="res-request-id">--</div>
+            </div>
+
+            <div class="detail-card">
+              <div class="detail-title">🚦 Tracking Status</div>
+              <div class="detail-value highlight-tag" id="res-status-badge">SUCCESS</div>
+            </div>
+
+          </div>
+
+          <!-- Report Actions & Developed By Stamp -->
+          <div class="report-actions-row">
+            <div class="report-stamp" id="ui-report-stamp">
+              Developed by gsmanwarul | RTDB: gsmanwarul
+            </div>
+            <div class="report-buttons">
+              <button class="btn-secondary" id="btn-copy-report">
+                <span>📑</span>
+                <span>Copy Report</span>
+              </button>
+              <button class="btn-secondary" id="btn-download-report">
+                <span>💾</span>
+                <span>Download Report</span>
+              </button>
+              <button class="btn-secondary" id="btn-track-new" style="background:var(--accent-cyan); color:#ffffff; border-color:var(--accent-cyan);">
+                <span>🔄</span>
+                <span>Track New IMEI</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Local Search History Card -->
+      <section class="card history-section">
+        <div class="history-header">
+          <h3>
+            <span>🕒</span>
+            <span>Recent Query History</span>
+          </h3>
+          <button class="btn-text-danger" id="btn-clear-history">Clear History</button>
+        </div>
+
+        <div class="history-list" id="history-items-container">
+          <div class="empty-history-text">No previous IMEI queries recorded locally.</div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer class="app-footer">
+    <div class="app-container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div style="font-weight:700; font-size:0.95rem; color:var(--text-primary);" id="ui-footer-title">
+            IMEI TrackPro
+          </div>
+          <div class="footer-stamp" id="ui-footer-stamp">
+            Developed by gsmanwarul | RTDB Backbone: gsmanwarul
+          </div>
+        </div>
+
+        <div class="footer-disclaimer">
+          Protected Serverless API Backbone. Designed for authorized telecom diagnostic lookup.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       SETTINGS & BRANDING MODAL
+       ========================================================================== */ -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Portal Customization</h3>
+        <button class="btn-icon" id="btn-close-settings">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cfg-website-name">Website Title / Header Name</label>
+        <div class="input-wrapper" style="margin-top:6px;">
+          <input type="text" id="cfg-website-name" class="custom-input" style="padding-left:14px;" value="IMEI TrackPro">
+        </div>
+        <div class="validation-hint">Displays on Top Bar, Reports, and RTDB Identity.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cfg-dev-name">Developer / Builder Brand Name</label>
+        <div class="input-wrapper" style="margin-top:6px;">
+          <input type="text" id="cfg-dev-name" class="custom-input" style="padding-left:14px;" value="gsmanwarul">
+        </div>
+        <div class="validation-hint">Stamped on UI, Outgoing Payloads, and Reports.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Backend API Mode</label>
+        <div style="font-family:var(--font-mono); font-size:0.78rem; background:var(--bg-tertiary); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--card-border); word-break:break-all; color:var(--accent-cyan);">
+          Secured via Vercel Serverless API (.env protected)
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+        <button class="btn-secondary" id="btn-reset-settings">Reset Defaults</button>
+        <button class="btn-primary-action" id="btn-save-settings" style="width:auto; padding:10px 20px;">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Source Code Protection / Personal DM Overlay -->
+  <div class="protect-overlay" id="source-protect-overlay" role="dialog" aria-modal="true">
+    <div class="protect-card">
+      <div class="protect-icon">🔐</div>
+      <h3>Source Code Protected</h3>
+      <p>
+        Hey friend! Looking to inspect or get the source code of this project? 😊<br>
+        Please if you want the source code or API setup, DM me personally — I'd be happy to talk with you directly!
+      </p>
+      <div class="protect-handle-pill">
+        <span>📩</span>
+        <span>@FindToMyName</span>
+      </div>
+      <div class="protect-actions">
+        <a href="https://t.me/FindToMyName" target="_blank" rel="noopener noreferrer" class="btn-dm-telegram">
+          <span>💬</span>
+          <span>DM Me Personally (@FindToMyName)</span>
+        </a>
+        <div class="protect-sub-actions">
+          <button type="button" class="btn-protect-secondary" id="btn-copy-dm-handle">
+            📋 Copy @FindToMyName
+          </button>
+          <button type="button" class="btn-protect-secondary" id="btn-dismiss-protect">
+            ← Back to Tracker
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       VANILLA JAVASCRIPT APPLICATION CORE
+       ========================================================================== -->
+  <script>
+    /**
+     * ========================================================================
+     * 1. GLOBAL CONFIGURATION & DEFAULTS
+     * ========================================================================
+     */
+    const CONFIG = {
+      DEFAULT_WEBSITE_NAME: "__ENV_WEBSITE_NAME__",
+      DEFAULT_DEVELOPER_NAME: "__ENV_DEVELOPER_NAME__",
+      RTDB_SIGNATURE: "Development by gsmanwarul",
+      RTDB_OWNER: "gsmanwarul",
+      DM_HANDLE: "__ENV_DM_HANDLE__",
+      MAX_TIMEOUT_SECONDS: 90,
+      POLLING_INTERVAL_MS: 750
+    };
+
+    // Active Settings (synced with localStorage)
+    const settings = {
+      websiteName: localStorage.getItem("imei_cfg_website_name") || CONFIG.DEFAULT_WEBSITE_NAME,
+      developerName: localStorage.getItem("imei_cfg_dev_name") || CONFIG.DEFAULT_DEVELOPER_NAME,
+      theme: localStorage.getItem("imei_theme") || "dark"
+    };
+
+    /**
+     * State Machine for Tracking Process
+     */
+    const trackerState = {
+      activeRequestId: null,
+      activeImei: null,
+      countdownTimer: null,
+      pollingInterval: null,
+      eventSource: null,
+      remainingSeconds: CONFIG.MAX_TIMEOUT_SECONDS,
+      isTracking: false,
+      lastResultData: null
+    };
+
+    /**
+     * ========================================================================
+     * 2. AUDIO SYNTHESIS FEEDBACK (Web Audio API - Zero MP3 files required)
+     * ========================================================================
+     */
+    const audioFeedback = {
+      ctx: null,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playTone(freq, type, duration, delay = 0) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Audio policy or unsupported
+        }
+      },
+      beepSuccess() {
+        this.playTone(523.25, "sine", 0.12, 0);       // C5
+        this.playTone(659.25, "sine", 0.12, 0.1);     // E5
+        this.playTone(783.99, "sine", 0.25, 0.2);     // G5
+        this.playTone(1046.50, "triangle", 0.4, 0.3); // C6
+      },
+      beepWarning() {
+        this.playTone(330, "sawtooth", 0.18, 0);
+        this.playTone(260, "sawtooth", 0.25, 0.15);
+      }
+    };
+
+    /**
+     * ========================================================================
+     * 3. UI HELPERS & NOTIFICATIONS (Toasts)
+     * ========================================================================
+     */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      
+      let icon = "ℹ️";
+      if (type === "success") icon = "✅";
+      if (type === "error") icon = "❌";
+      if (type === "warning") icon = "⚠️";
+
+      toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(50px)";
+        toast.style.transition = "all 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function applyBranding() {
+      // Document Title
+      document.title = `${settings.websiteName} - Direct IMEI Mobile Tracker`;
+      
+      // Top Navigation
+      document.getElementById("ui-website-name").textContent = settings.websiteName;
+      document.getElementById("ui-dev-name").textContent = settings.developerName;
+      
+      // Signatures
+      document.getElementById("ui-badge-signature").textContent = `RTDB: gsmanwarul`;
+      document.getElementById("ui-report-stamp").textContent = `Developed by ${settings.developerName} | RTDB: gsmanwarul`;
+      document.getElementById("ui-footer-title").textContent = settings.websiteName;
+      document.getElementById("ui-footer-stamp").textContent = `Developed by ${settings.developerName} | RTDB Backbone: gsmanwarul`;
+    }
+
+    /**
+     * Luhn Checksum validation helper for 15-digit IMEI
+     */
+    function isValidLuhn(imeiStr) {
+      if (!/^\d{15}$/.test(imeiStr)) return false;
+      let sum = 0;
+      for (let i = 0; i < 15; i++) {
+        let digit = parseInt(imeiStr.charAt(i), 10);
+        if (i % 2 === 1) {
+          digit *= 2;
+          if (digit > 9) digit -= 9;
+        }
+        sum += digit;
+      }
+      return sum % 10 === 0;
+    }
+
+    /**
+     * ========================================================================
+     * 4. BACKEND API & RTDB CONNECTIVITY CHECK
+     * ========================================================================
+     */
+    async function ensureRtdbIdentity() {
+      const dot = document.getElementById("rtdb-status-dot");
+      const label = document.getElementById("rtdb-status-text");
+
+      if (location.protocol === "file:") {
+        dot.className = "status-dot";
+        label.textContent = "Run via Vercel / Server";
+        return false;
+      }
+
+      try {
+        const pingUrl = `/api/status?ping=1&websiteName=${encodeURIComponent(settings.websiteName)}&developerName=${encodeURIComponent(settings.developerName)}`;
+        const apiRes = await fetch(pingUrl, { cache: "no-store" });
+        const pingData = await apiRes.json().catch(() => ({}));
+        if (apiRes.ok && pingData.connected) {
+          dot.className = "status-dot connected";
+          label.textContent = "API & RTDB Connected";
+          document.getElementById("rtdb-status-pill").title = "Connected via Secure Vercel API";
+          return true;
+        }
+        dot.className = "status-dot";
+        label.textContent = pingData.error ? "API Env Needed" : `API Error (${apiRes.status})`;
+        return false;
+      } catch (err) {
+        dot.className = "status-dot";
+        label.textContent = "API Standby";
+        return false;
+      }
+    }
+
+    /**
+     * ========================================================================
+     * 5. TRACKING PIPELINE: STEP 1, STEP 2, STEP 3, STEP 4
+     * ========================================================================
+     */
+
+    // Step 1: Validation
+    function validateImei(raw) {
+      const clean = raw.trim().replace(/\D/g, "");
+      return {
+        isValid: /^\d{15}$/.test(clean),
+        cleanImei: clean
+      };
+    }
+
+    // Step 2: Outgoing Request via Secure Vercel API
+    async function startTrackingPipeline() {
+      if (trackerState.isTracking) return;
+
+      if (!navigator.onLine) {
+        showToast("You appear to be offline. Check internet connectivity.", "error");
+        return;
+      }
+
+      if (location.protocol === "file:") {
+        showToast("Please deploy on Vercel or run 'vercel dev' to use the protected API.", "warning");
+        return;
+      }
+
+      const imeiInput = document.getElementById("imei-input");
+      const { isValid, cleanImei } = validateImei(imeiInput.value);
+
+      if (!isValid) {
+        showToast("Please enter a valid 15-digit numeric IMEI.", "warning");
+        imeiInput.focus();
+        return;
+      }
+
+      const dateInput = document.getElementById("activation-date-input");
+      const activationDate = dateInput.value.trim() || "12-03-2025";
+      const requestId = "req_" + Date.now();
+
+      trackerState.isTracking = true;
+      trackerState.activeRequestId = requestId;
+      trackerState.activeImei = cleanImei;
+      trackerState.remainingSeconds = CONFIG.MAX_TIMEOUT_SECONDS;
+      trackerState.lastResultData = null;
+
+      showProcessingUI(requestId);
+
+      try {
+        updatePipelineStage(1, "Dispatching request via Vercel API...", "active");
+        const apiRes = await fetch("/api/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imei: cleanImei,
+            activationDate,
+            websiteName: settings.websiteName,
+            developedBy: settings.developerName
+          })
+        });
+
+        const apiJson = await apiRes.json().catch(() => ({}));
+        if (!apiRes.ok) {
+          throw new Error(apiJson.error || `API failed (${apiRes.status})`);
+        }
+
+        const assignedId = apiJson.requestId || requestId;
+        trackerState.activeRequestId = assignedId;
+        document.getElementById("txt-request-id").textContent = assignedId;
+        updatePipelineStage(1, "API Dispatched successfully", "complete");
+
+        if (apiJson.status === "SUCCESS" || apiJson.status === "FAILED") {
+          evaluateApiReply(apiJson);
+          return;
+        }
+
+        startApiPollingListener(assignedId);
+      } catch (error) {
+        showToast(`Failed to dispatch request: ${error.message}`, "error");
+        resetToInitialState();
+      }
+    }
+
+    function startApiPollingListener(requestId) {
+      startCountdownTimer();
+      updatePipelineStage(2, "Vercel Secure Stream Active", "complete");
+      updatePipelineStage(3, "API Polling Engine (750ms)", "active");
+
+      trackerState.pollingInterval = setInterval(async () => {
+        if (!trackerState.isTracking) return;
+        try {
+          const res = await fetch(`/api/status?requestId=${encodeURIComponent(requestId)}`, {
+            cache: "no-store"
+          });
+          if (res.ok) {
+            const payload = await res.json();
+            evaluateApiReply(payload);
+          }
+        } catch (err) {
+          // Non-fatal transient poll error
+        }
+      }, CONFIG.POLLING_INTERVAL_MS);
+    }
+
+    function evaluateApiReply(apiPayload) {
+      if (!apiPayload || !trackerState.isTracking) return;
+      const flat = apiPayload.data ? { ...apiPayload.data, ...apiPayload } : apiPayload;
+      evaluateResponderData(flat);
+    }
+
+    /**
+     * Step 4: Parse Responder Reply (Support ALL Key Aliases)
+     */
+    function evaluateResponderData(data) {
+      if (!data || !trackerState.isTracking) return;
+
+      const rawStatus = (data.status || "").toString().toUpperCase();
+      
+      // Update UI telemetry text if status is processing
+      if (rawStatus === "PROCESSING") {
+        document.getElementById("txt-stage-status").textContent = "External Responder Signal Locked (Processing...)";
+        document.getElementById("txt-stage-sub").textContent = "Interrogating mobile network registry...";
+      }
+
+      if (rawStatus === "SUCCESS") {
+        // Stop listeners immediately
+        cleanupListeners();
+        
+        // Parse all key aliases with total robustness
+        const normalized = {
+          requestId: data.requestId || trackerState.activeRequestId,
+          imei: data.imei || trackerState.activeImei,
+          status: "SUCCESS",
+          activeNumber: data.activeNumber || data.active_number || data.phoneNumber || data.phone || data.mobile || "N/A",
+          carrier: data.carrier || data.networkCarrier || data.network_carrier || data.telecom || "Unknown Telecom",
+          brand: data.brand || data.make || data.deviceBrand || "Generic / Multi-Band",
+          model: data.model || data.deviceModel || data.device_model || "Cellular Terminal",
+          circle: data.circle || data.telecomCircle || data.location || data.state || "National Circle",
+          networkType: data.networkType || data.network_type || data.generation || "4G / 5G VoLTE",
+          imsiMasked: data.imsi || data.imsiMasked || "404-XX-*********",
+          activationDate: data.activationDate || data.activation_date || data.date || "12-03-2025",
+          message: data.message || "Active Mobile Subscriber Identity Confirmed"
+        };
+
+        trackerState.lastResultData = normalized;
+        showResultUI(normalized);
+        saveToHistory(normalized);
+        audioFeedback.beepSuccess();
+        showToast("Mobile Number Identified & Verified Successfully!", "success");
+
+      } else if (rawStatus === "FAILED") {
+        cleanupListeners();
+        const errorMsg = data.message || data.error || data.note || "Device not registered or responder failed to identify active SIM.";
+        audioFeedback.beepWarning();
+        showToast(`Tracking Failed: ${errorMsg}`, "error");
+        resetToInitialState();
+      }
+    }
+
+    /**
+     * 90-Second Countdown Timer
+     */
+    function startCountdownTimer() {
+      const countdownEl = document.getElementById("txt-countdown");
+      countdownEl.textContent = `${trackerState.remainingSeconds}s`;
+
+      trackerState.countdownTimer = setInterval(() => {
+        trackerState.remainingSeconds--;
+
+        if (trackerState.remainingSeconds <= 0) {
+          // Timeout reached
+          handleTimeout();
+        } else {
+          countdownEl.textContent = `${trackerState.remainingSeconds}s`;
+          
+          // Dynamic status stage progression
+          if (trackerState.remainingSeconds === 75) {
+            document.getElementById("txt-stage-status").textContent = "Awaiting Second Responder Handshake...";
+          } else if (trackerState.remainingSeconds === 50) {
+            document.getElementById("txt-stage-status").textContent = "Querying Carrier HLR/VLR Records...";
+          } else if (trackerState.remainingSeconds === 25) {
+            document.getElementById("txt-stage-status").textContent = "Parsing Cellular Signalling Responses...";
+          }
+        }
+      }, 1000);
+    }
+
+    function handleTimeout() {
+      cleanupListeners();
+      audioFeedback.beepWarning();
+      showToast("Tracking Timeout: Responder did not reply within 90 seconds.", "warning");
+      document.getElementById("txt-stage-status").textContent = "Query Timeout (90s Elapsed)";
+      document.getElementById("txt-stage-sub").textContent = "The external responder node may be offline or the device is out of service range.";
+      
+      const cancelBtn = document.getElementById("btn-cancel-scan");
+      cancelBtn.innerHTML = `<span>🔄</span><span>Retry Query</span>`;
+      cancelBtn.onclick = () => {
+        resetToInitialState();
+        startTrackingPipeline();
+      };
+    }
+
+    function cleanupListeners() {
+      if (trackerState.countdownTimer) {
+        clearInterval(trackerState.countdownTimer);
+        trackerState.countdownTimer = null;
+      }
+      if (trackerState.pollingInterval) {
+        clearInterval(trackerState.pollingInterval);
+        trackerState.pollingInterval = null;
+      }
+      if (trackerState.eventSource) {
+        trackerState.eventSource.close();
+        trackerState.eventSource = null;
+      }
+      trackerState.isTracking = false;
+    }
+
+    /**
+     * ========================================================================
+     * 6. UI VIEW SWITCHERS & POPULATION
+     * ========================================================================
+     */
+    function showProcessingUI(requestId) {
+      document.getElementById("imei-track-form").style.display = "none";
+      document.getElementById("result-view").classList.remove("active");
+      
+      const proc = document.getElementById("processing-view");
+      proc.classList.add("active");
+
+      document.getElementById("txt-request-id").textContent = requestId;
+      document.getElementById("txt-countdown").textContent = "90s";
+      document.getElementById("txt-stage-status").textContent = "Connecting to Private RTDB Node...";
+      document.getElementById("txt-stage-sub").textContent = "Dispatching IMEI payload to /tracking_requests...";
+
+      const cancelBtn = document.getElementById("btn-cancel-scan");
+      cancelBtn.innerHTML = `<span>⏹</span><span>Cancel Tracking Query</span>`;
+      cancelBtn.onclick = () => {
+        cleanupListeners();
+        showToast("Tracking query cancelled by user.", "info");
+        resetToInitialState();
+      };
+
+      // Reset pipeline chips
+      updatePipelineStage(1, "", "active");
+      updatePipelineStage(2, "", "");
+      updatePipelineStage(3, "", "");
+      updatePipelineStage(4, "", "");
+    }
+
+    function updatePipelineStage(step, text, state) {
+      const chip = document.getElementById(`chip-p${step}`);
+      if (chip) {
+        chip.className = `pipeline-chip ${state}`;
+      }
+    }
+
+    function showResultUI(data) {
+      document.getElementById("imei-track-form").style.display = "none";
+      document.getElementById("processing-view").classList.remove("active");
+
+      const resView = document.getElementById("result-view");
+      resView.classList.add("active");
+
+      // Populate Live Details
+      document.getElementById("res-mobile-number").textContent = data.activeNumber;
+      document.getElementById("res-carrier").textContent = data.carrier;
+      document.getElementById("res-circle").textContent = data.circle;
+      document.getElementById("res-device").textContent = `${data.brand} ${data.model}`.trim();
+      document.getElementById("res-network-type").textContent = data.networkType;
+      document.getElementById("res-imsi").textContent = data.imsiMasked;
+      document.getElementById("res-activation-date").textContent = data.activationDate;
+      document.getElementById("res-request-id").textContent = data.requestId;
+      document.getElementById("res-status-badge").textContent = data.status;
+
+      // Update stamp
+      document.getElementById("ui-report-stamp").textContent = `Developed by ${settings.developerName} | RTDB: gsmanwarul`;
+    }
+
+    function resetToInitialState() {
+      cleanupListeners();
+      document.getElementById("processing-view").classList.remove("active");
+      document.getElementById("result-view").classList.remove("active");
+      document.getElementById("imei-track-form").style.display = "block";
+      updateTrackButtonState();
+    }
+
+    /**
+     * ========================================================================
+     * 7. REPORT EXPORT (Copy & Download stamped with Developed by [NAME] | RTDB: gsmanwarul)
+     * ========================================================================
+     */
+    function generateFormattedReport(data) {
+      const dateStr = new Date().toLocaleString();
+      return `====================================================================
+${settings.websiteName.toUpperCase()} - IMEI TRACKING INTELLIGENCE REPORT
+====================================================================
+Timestamp         : ${dateStr}
+Request ID        : ${data.requestId}
+Target IMEI       : ${data.imei}
+Status            : ${data.status}
+
+[TELECOM NETWORK INTELLIGENCE]
+Active Mobile No. : ${data.activeNumber}
+Network Carrier   : ${data.carrier}
+Telecom Circle    : ${data.circle}
+Network Generation: ${data.networkType}
+Masked IMSI       : ${data.imsiMasked}
+Activation Date   : ${data.activationDate}
+
+[HARDWARE IDENTIFIERS]
+Device Brand      : ${data.brand}
+Device Model      : ${data.model}
+
+====================================================================
+Developed by ${settings.developerName} | RTDB: gsmanwarul
+====================================================================`;
+    }
+
+    function copyReportToClipboard() {
+      if (!trackerState.lastResultData) return;
+      const text = generateFormattedReport(trackerState.lastResultData);
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("Tracking Report copied to clipboard!", "success");
+      }).catch(() => {
+        showToast("Clipboard copy permission denied.", "warning");
+      });
+    }
+
+    function downloadReportFile() {
+      if (!trackerState.lastResultData) return;
+      const text = generateFormattedReport(trackerState.lastResultData);
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `IMEI_Report_${trackerState.lastResultData.imei}_${Date.now()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Report downloaded successfully.", "success");
+    }
+
+    /**
+     * ========================================================================
+     * 8. LOCAL SEARCH HISTORY (localStorage)
+     * ========================================================================
+     */
+    const HISTORY_KEY = "imei_tracker_history";
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToHistory(entry) {
+      const history = getHistory();
+      // Remove any existing entry with the same IMEI to bump to top
+      const filtered = history.filter(item => item.imei !== entry.imei);
+      filtered.unshift({
+        requestId: entry.requestId,
+        imei: entry.imei,
+        activeNumber: entry.activeNumber,
+        carrier: entry.carrier,
+        status: entry.status,
+        timestamp: Date.now()
+      });
+      // Cap at 25 items
+      if (filtered.length > 25) filtered.length = 25;
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
+      renderHistory();
+    }
+
+    function deleteHistoryItem(imei) {
+      const history = getHistory().filter(item => item.imei !== imei);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      renderHistory();
+      showToast("History entry removed.", "info");
+    }
+
+    function clearAllHistory() {
+      if (confirm("Are you sure you want to clear your local search history?")) {
+        localStorage.removeItem(HISTORY_KEY);
+        renderHistory();
+        showToast("Local search history cleared.", "info");
+      }
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("history-items-container");
+      const history = getHistory();
+
+      if (history.length === 0) {
+        container.innerHTML = `<div class="empty-history-text">No previous IMEI queries recorded locally.</div>`;
+        return;
+      }
+
+      container.innerHTML = history.map(item => {
+        const timeAgo = formatTimeAgo(item.timestamp);
+        return `
+          <div class="history-item">
+            <div class="history-info">
+              <span class="history-imei">${escapeHtml(item.imei)}</span>
+              <span class="history-phone">${escapeHtml(item.activeNumber)}</span>
+              <span class="history-date">${escapeHtml(item.carrier)} • ${timeAgo}</span>
+            </div>
+            <div class="history-actions">
+              <button class="btn-hist-action" data-action="reload" data-imei="${escapeHtml(item.imei)}" title="Reload into input">
+                🔄
+              </button>
+              <button class="btn-hist-action delete" data-action="delete" data-imei="${escapeHtml(item.imei)}" title="Delete">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function reloadHistoryImei(imei) {
+      const input = document.getElementById("imei-input");
+      input.value = imei;
+      handleImeiInputChange();
+      input.scrollIntoView({ behavior: "smooth" });
+      showToast(`Loaded IMEI: ${imei}`, "info");
+    }
+
+    function formatTimeAgo(ts) {
+      if (!ts) return "Recently";
+      const diffSec = Math.floor((Date.now() - ts) / 1000);
+      if (diffSec < 60) return "Just now";
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+      return `${Math.floor(diffSec / 86400)}d ago`;
+    }
+
+    /**
+     * ========================================================================
+     * 9. TESTING ASSISTANT (Simulate Second Responder in RTDB)
+     * ========================================================================
+     * If the user wants to test the pipeline before their external responder is turned on,
+     * this helper writes a realistic simulated response into the active request node!
+     */
+    async function simulateSecondResponder() {
+      if (!trackerState.isTracking || !trackerState.activeRequestId) {
+        showToast("Click 'Track Mobile Number' first to start a live request, then test!", "warning");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/status?simulate=1", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requestId: trackerState.activeRequestId,
+            imei: trackerState.activeImei,
+            simulate: true
+          })
+        });
+
+        if (res.ok) {
+          showToast("Simulated Second Responder response injected!", "success");
+        } else {
+          showToast("Simulator is disabled in .env (ENABLE_SIMULATOR=false).", "warning");
+        }
+      } catch (err) {
+        showToast(`Simulation error: ${err.message}`, "error");
+      }
+    }
+
+    /**
+     * ========================================================================
+     * 10. INPUT EVENT HANDLERS & THEME
+     * ========================================================================
+     */
+    function handleImeiInputChange() {
+      const input = document.getElementById("imei-input");
+      const counter = document.getElementById("imei-counter");
+      const hint = document.getElementById("imei-hint-text");
+      const clearBtn = document.getElementById("btn-clear-imei");
+
+      // Filter only numeric
+      let val = input.value.replace(/\D/g, "");
+      if (val.length > 15) val = val.substring(0, 15);
+      input.value = val;
+
+      const len = val.length;
+      counter.textContent = `${len} / 15`;
+
+      clearBtn.style.display = len > 0 ? "inline-flex" : "none";
+
+      if (len === 15) {
+        counter.className = "digit-counter valid";
+        const luhnValid = isValidLuhn(val);
+        if (luhnValid) {
+          hint.innerHTML = `<span style="color:var(--accent-emerald);">✓ Valid 15-digit TAC &amp; Luhn checksum verified.</span>`;
+        } else {
+          hint.innerHTML = `<span style="color:var(--accent-amber);">⚠️ 15 digits entered (Non-standard Luhn checksum, will proceed).</span>`;
+        }
+      } else if (len > 0) {
+        counter.className = "digit-counter warning";
+        hint.innerHTML = `<span>Requires ${15 - len} more digit${15 - len > 1 ? "s" : ""}.</span>`;
+      } else {
+        counter.className = "digit-counter";
+        hint.textContent = "Standard 15-digit TAC + Serial + Luhn checksum digits required.";
+      }
+
+      updateTrackButtonState();
+    }
+
+    function updateTrackButtonState() {
+      const input = document.getElementById("imei-input");
+      const btn = document.getElementById("btn-track");
+      const isLen15 = input.value.trim().length === 15;
+      btn.disabled = !isLen15 || trackerState.isTracking;
+    }
+
+    function toggleTheme() {
+      const next = settings.theme === "dark" ? "light" : "dark";
+      settings.theme = next;
+      localStorage.setItem("imei_theme", next);
+      document.body.setAttribute("data-theme", next);
+      document.getElementById("theme-icon").textContent = next === "dark" ? "🌙" : "☀️";
+    }
+
+    /**
+     * ========================================================================
+     * 11. SOURCE CODE PROTECTION & PERSONAL DM GUARD (@FindToMyName)
+     * ========================================================================
+     */
+    function triggerSourceProtection(reasonMessage) {
+      const overlay = document.getElementById("source-protect-overlay");
+      if (overlay && !overlay.classList.contains("active")) {
+        overlay.classList.add("active");
+      }
+      if (reasonMessage) {
+        showToast(reasonMessage, "warning");
+      }
+    }
+
+    function initSourceProtection() {
+      const overlay = document.getElementById("source-protect-overlay");
+      const copyBtn = document.getElementById("btn-copy-dm-handle");
+      const dismissBtn = document.getElementById("btn-dismiss-protect");
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          navigator.clipboard.writeText("@FindToMyName").then(() => {
+            showToast("Copied @FindToMyName — DM me on Telegram!", "success");
+          }).catch(() => {
+            showToast("Handle: @FindToMyName", "info");
+          });
+        });
+      }
+
+      if (dismissBtn) {
+        dismissBtn.addEventListener("click", () => {
+          if (overlay) overlay.classList.remove("active");
+        });
+      }
+
+      // 1) Block right-click Inspect / View Source menu
+      document.addEventListener("contextmenu", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea") return;
+        e.preventDefault();
+        triggerSourceProtection("Please DM @FindToMyName personally if you want the source code.");
+      });
+
+      // 2) Block DevTools & View Source keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        const key = (e.key || "").toUpperCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+        const isF12 = e.key === "F12" || e.keyCode === 123;
+        const isDevShortcut = ctrlOrMeta && e.shiftKey && (key === "I" || key === "J" || key === "C");
+        const isMacDevShortcut = e.metaKey && e.altKey && (key === "I" || key === "J" || key === "C" || key === "U");
+        const isViewSource = ctrlOrMeta && (key === "U" || key === "S");
+
+        if (isF12 || isDevShortcut || isMacDevShortcut || isViewSource) {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerSourceProtection("Source code is private — DM @FindToMyName personally!");
+          return false;
+        }
+      }, true);
+
+      // 3) Console open detection via getter trap (does not interfere with normal resize)
+      const consoleProbe = new Image();
+      Object.defineProperty(consoleProbe, "id", {
+        get: function () {
+          triggerSourceProtection("Hey! DM @FindToMyName if you want the source code.");
+          return "@FindToMyName";
+        }
+      });
+
+      setInterval(() => {
+        try {
+          console.debug("%c", consoleProbe);
+        } catch (err) {}
+      }, 2500);
+    }
+
+    /**
+     * ========================================================================
+     * 12. INITIALIZATION & BINDINGS
+     * ========================================================================
+     */
+    function bootApplication() {
+      // 0. Source protection guard
+      initSourceProtection();
+
+      // 1. Theme init
+      document.body.setAttribute("data-theme", settings.theme);
+      document.getElementById("theme-icon").textContent = settings.theme === "dark" ? "🌙" : "☀️";
+      document.getElementById("btn-theme-toggle").addEventListener("click", toggleTheme);
+
+      // 2. Branding init
+      applyBranding();
+
+      // 3. Ensure RTDB Identity exists on page load
+      ensureRtdbIdentity();
+
+      // 4. Input events
+      const imeiInput = document.getElementById("imei-input");
+      imeiInput.addEventListener("input", handleImeiInputChange);
+      imeiInput.addEventListener("keypress", (e) => {
+        if (!/\d/.test(e.key) && e.key !== "Enter") {
+          e.preventDefault();
+        }
+      });
+
+      document.getElementById("btn-clear-imei").addEventListener("click", () => {
+        imeiInput.value = "";
+        handleImeiInputChange();
+        imeiInput.focus();
+      });
+
+      document.getElementById("btn-paste-imei").addEventListener("click", async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          const clean = text.replace(/\D/g, "").substring(0, 15);
+          if (clean) {
+            imeiInput.value = clean;
+            handleImeiInputChange();
+            showToast("Pasted from clipboard", "info");
+          } else {
+            showToast("No numeric digits found in clipboard", "warning");
+          }
+        } catch (e) {
+          showToast("Unable to read clipboard. Please paste manually.", "warning");
+        }
+      });
+
+      // Quick test demo filler
+      document.getElementById("btn-demo-imei").addEventListener("click", () => {
+        // Valid Luhn 15-digit sample IMEI
+        const samples = [
+          "354123098765432",
+          "867451042318907",
+          "359201083456781",
+          "990000862471854"
+        ];
+        const chosen = samples[Math.floor(Math.random() * samples.length)];
+        imeiInput.value = chosen;
+        handleImeiInputChange();
+        showToast("Sample IMEI loaded", "info");
+      });
+
+      // Test responder button
+      document.getElementById("btn-simulate-responder").addEventListener("click", simulateSecondResponder);
+
+      // Form submission
+      document.getElementById("imei-track-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        startTrackingPipeline();
+      });
+
+      document.getElementById("btn-track").addEventListener("click", (e) => {
+        e.preventDefault();
+        startTrackingPipeline();
+      });
+
+      // Result card actions
+      document.getElementById("btn-copy-mobile").addEventListener("click", () => {
+        const num = document.getElementById("res-mobile-number").textContent;
+        navigator.clipboard.writeText(num).then(() => {
+          showToast("Active Mobile Number copied!", "success");
+        });
+      });
+
+      document.getElementById("btn-copy-report").addEventListener("click", copyReportToClipboard);
+      document.getElementById("btn-download-report").addEventListener("click", downloadReportFile);
+      document.getElementById("btn-track-new").addEventListener("click", () => {
+        resetToInitialState();
+        imeiInput.value = "";
+        handleImeiInputChange();
+        imeiInput.focus();
+      });
+
+      // Badge copy
+      document.getElementById("badge-request-id").addEventListener("click", () => {
+        const id = document.getElementById("txt-request-id").textContent;
+        navigator.clipboard.writeText(id).then(() => {
+          showToast(`Request ID copied: ${id}`, "info");
+        });
+      });
+
+      // Disclaimer close
+      document.getElementById("btn-close-banner").addEventListener("click", () => {
+        document.getElementById("disclaimer-banner").style.display = "none";
+      });
+
+      // History controls
+      document.getElementById("btn-clear-history").addEventListener("click", clearAllHistory);
+      document.getElementById("history-items-container").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const imei = btn.getAttribute("data-imei");
+        if (action === "reload" && imei) reloadHistoryImei(imei);
+        if (action === "delete" && imei) deleteHistoryItem(imei);
+      });
+      renderHistory();
+
+      // Settings Modal
+      const modal = document.getElementById("settings-modal");
+      document.getElementById("btn-open-settings").addEventListener("click", () => {
+        document.getElementById("cfg-website-name").value = settings.websiteName;
+        document.getElementById("cfg-dev-name").value = settings.developerName;
+        modal.classList.add("active");
+      });
+
+      document.getElementById("btn-close-settings").addEventListener("click", () => {
+        modal.classList.remove("active");
+      });
+
+      document.getElementById("btn-reset-settings").addEventListener("click", () => {
+        document.getElementById("cfg-website-name").value = CONFIG.DEFAULT_WEBSITE_NAME;
+        document.getElementById("cfg-dev-name").value = CONFIG.DEFAULT_DEVELOPER_NAME;
+      });
+
+      document.getElementById("btn-save-settings").addEventListener("click", () => {
+        const newWeb = document.getElementById("cfg-website-name").value.trim() || CONFIG.DEFAULT_WEBSITE_NAME;
+        const newDev = document.getElementById("cfg-dev-name").value.trim() || CONFIG.DEFAULT_DEVELOPER_NAME;
+
+        settings.websiteName = newWeb;
+        settings.developerName = newDev;
+
+        localStorage.setItem("imei_cfg_website_name", newWeb);
+        localStorage.setItem("imei_cfg_dev_name", newDev);
+
+        applyBranding();
+        ensureRtdbIdentity(); // Update RTDB identity with new branding
+        modal.classList.remove("active");
+        showToast("Settings and branding updated!", "success");
+      });
+
+      // Close modal on click outside
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("active");
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApplication);
+    } else {
+      bootApplication();
+    }
+  </script>
+</body>
+</html>

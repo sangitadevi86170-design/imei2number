@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "tracking_requests": {
+      ".read": true,
+      ".write": true
+    },
+    "rtdb_identity": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

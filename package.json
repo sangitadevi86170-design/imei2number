@@ -1,0 +1,9 @@
+{
+  "name": "imei-trackpro-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Protected IMEI-to-Mobile Tracker with Vercel Serverless API",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
