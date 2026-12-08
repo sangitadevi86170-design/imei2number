@@ -28,13 +28,13 @@ A complete, zero-dependency Node.js Web Application & REST API powered by a priv
 ## 🌐 REST API Endpoints
 
 ### 1. Start Tracking (`GET` or `POST /api/track`)
-- **Async Mode (returns `requestId` immediately):**
+- **Direct Auto-Wait Mode (Default — waits up to 90s and returns full `SUCCESS` JSON directly):**
   ```http
   GET /api/track?imei=354123098765432&apikey=YOUR_KEY
   ```
-- **Sync Wait Mode (waits up to 90s on Render and returns full result directly):**
+- **Async Mode (pass `wait=false` to get `requestId` immediately):**
   ```http
-  GET /api/track?imei=354123098765432&wait=true&apikey=YOUR_KEY
+  GET /api/track?imei=354123098765432&wait=false&apikey=YOUR_KEY
   ```
 
 ### 2. Check Status (`GET /api/status`)

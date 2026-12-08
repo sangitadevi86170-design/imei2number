@@ -63,11 +63,15 @@ module.exports = async function handler(req, res) {
       .toString()
       .trim() || cfg.DEFAULT_DEVELOPER_NAME;
 
+  // Wait by default so opening /api/track?imei=...&apikey=... returns the full SUCCESS JSON directly.
+  // Pass wait=false / wait=0 (used by live radar UI) to return requestId immediately.
+  const waitParam = req.query.wait !== undefined ? req.query.wait : body.wait;
   const shouldWait =
-    req.query.wait === "1" ||
-    req.query.wait === "true" ||
-    body.wait === true ||
-    body.wait === "true";
+    waitParam === undefined ||
+    (waitParam !== false &&
+      waitParam !== "false" &&
+      waitParam !== "0" &&
+      waitParam !== 0);
 
   const requestId = "req_" + Date.now();
 
