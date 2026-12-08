@@ -3,7 +3,7 @@ const path = require("path");
 
 /**
  * Lightweight zero-dependency .env loader for local Node runs.
- * On Vercel, environment variables are injected automatically into process.env.
+ * On cloud hosts (Render/Vercel), environment variables are injected into process.env.
  */
 function loadLocalEnv() {
   try {
@@ -41,14 +41,33 @@ function getConfig() {
     RTDB_SIGNATURE: process.env.RTDB_SIGNATURE || "Development by gsmanwarul",
     DEFAULT_WEBSITE_NAME: process.env.WEBSITE_NAME || "IMEI TrackPro",
     DEFAULT_DEVELOPER_NAME: process.env.DEVELOPER_NAME || "gsmanwarul",
+    CREDIT_HANDLE: process.env.CREDIT_HANDLE || "@TOXIC_ADMINN",
+    DEVELOPER_HANDLE: process.env.DEVELOPER_HANDLE || "@BotXHere",
+    OWNER_HANDLE: process.env.OWNER_HANDLE || "@botadminshere",
     DM_HANDLE: process.env.DM_HANDLE || "@FindToMyName",
     ALLOWED_ORIGIN: process.env.ALLOWED_ORIGIN || "*",
     DEFAULT_ACTIVATION_DATE: process.env.DEFAULT_ACTIVATION_DATE || "12-03-2025",
     POLL_INTERVAL_MS: Math.max(250, Number(process.env.POLL_INTERVAL_MS) || 750),
-    MAX_WAIT_MS: Math.min(8500, Math.max(1000, Number(process.env.MAX_WAIT_MS) || 7500)),
+    MAX_WAIT_MS: Math.min(90000, Math.max(1000, Number(process.env.MAX_WAIT_MS) || 90000)),
     ENABLE_SIMULATOR: process.env.ENABLE_SIMULATOR === "true",
     API_KEY: process.env.API_KEY || ""
   };
+}
+
+function getCredits() {
+  const cfg = getConfig();
+  return {
+    credit: cfg.CREDIT_HANDLE,
+    developer: cfg.DEVELOPER_HANDLE,
+    owner: cfg.OWNER_HANDLE
+  };
+}
+
+function sendJson(res, statusCode, payload) {
+  return res.status(statusCode).json({
+    ...payload,
+    credits: getCredits()
+  });
 }
 
 function setCorsHeaders(res) {
@@ -63,10 +82,10 @@ function setCorsHeaders(res) {
 function requireRtdbUrl(res) {
   const { RTDB_BASE_URL } = getConfig();
   if (!RTDB_BASE_URL) {
-    res.status(500).json({
+    sendJson(res, 500, {
       success: false,
       error:
-        "Server configuration missing: set RTDB_BASE_URL in .env or Vercel Environment Variables."
+        "Server configuration missing: set RTDB_BASE_URL in .env or Environment Variables."
     });
     return null;
   }
@@ -82,7 +101,7 @@ function checkApiKey(req, res) {
     (req.query && (req.query.apikey || req.query.api_key || req.query.key));
 
   if (providedKey !== API_KEY) {
-    res.status(401).json({
+    sendJson(res, 401, {
       success: false,
       error: "Unauthorized. Valid API key required.",
       contact: `DM ${DM_HANDLE} for API access`
@@ -167,13 +186,16 @@ function normalizeReply(rawData, fallbackRequestId, fallbackImei) {
     data: status === "SUCCESS" ? data : null,
     message: rawData.message || rawData.error || rawData.note || null,
     developedBy: rawData.developedBy || cfg.DEFAULT_DEVELOPER_NAME,
-    rtdbSignature: rawData.rtdbSignature || cfg.RTDB_SIGNATURE
+    rtdbSignature: rawData.rtdbSignature || cfg.RTDB_SIGNATURE,
+    credits: getCredits()
   };
 }
 
 module.exports = {
   loadLocalEnv,
   getConfig,
+  getCredits,
+  sendJson,
   setCorsHeaders,
   requireRtdbUrl,
   checkApiKey,

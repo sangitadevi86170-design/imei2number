@@ -1,5 +1,6 @@
 const {
   getConfig,
+  sendJson,
   setCorsHeaders,
   requireRtdbUrl,
   checkApiKey,
@@ -19,7 +20,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method !== "GET" && req.method !== "POST") {
-    return res.status(405).json({
+    return sendJson(res, 405, {
       success: false,
       error: "Method not allowed. Use GET or POST."
     });
@@ -36,7 +37,7 @@ module.exports = async function handler(req, res) {
   const cleanImei = rawImei.replace(/\D/g, "");
 
   if (!/^\d{15}$/.test(cleanImei)) {
-    return res.status(400).json({
+    return sendJson(res, 400, {
       success: false,
       error: "Invalid IMEI. Exactly 15 numeric digits are required.",
       example: "/api/track?imei=354123098765432"
@@ -91,7 +92,7 @@ module.exports = async function handler(req, res) {
     });
 
     if (!putResponse.ok) {
-      return res.status(502).json({
+      return sendJson(res, 502, {
         success: false,
         error: `RTDB dispatch failed with HTTP ${putResponse.status}`
       });
@@ -115,7 +116,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    return res.status(202).json({
+    return sendJson(res, 202, {
       success: true,
       requestId,
       imei: cleanImei,
@@ -127,7 +128,7 @@ module.exports = async function handler(req, res) {
       rtdbSignature: cfg.RTDB_SIGNATURE
     });
   } catch (err) {
-    return res.status(500).json({
+    return sendJson(res, 500, {
       success: false,
       error: err.message || "Internal server error"
     });

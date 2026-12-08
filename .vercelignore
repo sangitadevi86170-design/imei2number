@@ -1,8 +1,0 @@
-.env
-.env.example
-.gitignore
-src/
-build-protected.js
-PROMPT .TXT
-database.rules.json
-README.md

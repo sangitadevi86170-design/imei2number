@@ -1,5 +1,6 @@
 const {
   getConfig,
+  sendJson,
   setCorsHeaders,
   requireRtdbUrl,
   checkApiKey,
@@ -15,7 +16,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method !== "GET" && req.method !== "POST") {
-    return res.status(405).json({
+    return sendJson(res, 405, {
       success: false,
       error: "Method not allowed. Use GET or POST."
     });
@@ -31,9 +32,7 @@ module.exports = async function handler(req, res) {
   // Health / RTDB Identity ping endpoint: GET /api/status?ping=1
   if (req.query.ping === "1" || req.query.ping === "true") {
     try {
-      const websiteName = (
-        req.query.websiteName || cfg.DEFAULT_WEBSITE_NAME
-      )
+      const websiteName = (req.query.websiteName || cfg.DEFAULT_WEBSITE_NAME)
         .toString()
         .trim();
       const developerName = (
@@ -42,14 +41,14 @@ module.exports = async function handler(req, res) {
         .toString()
         .trim();
       const ok = await ensureRtdbIdentity(websiteName, developerName);
-      return res.status(ok ? 200 : 502).json({
+      return sendJson(res, ok ? 200 : 502, {
         success: ok,
         connected: ok,
         rtdbOwner: cfg.RTDB_OWNER,
         rtdbSignature: cfg.RTDB_SIGNATURE
       });
     } catch (err) {
-      return res.status(502).json({
+      return sendJson(res, 502, {
         success: false,
         connected: false,
         error: err.message
@@ -68,7 +67,7 @@ module.exports = async function handler(req, res) {
     .trim();
 
   if (!/^[a-zA-Z0-9_-]{4,64}$/.test(requestId)) {
-    return res.status(400).json({
+    return sendJson(res, 400, {
       success: false,
       error: "Invalid or missing requestId.",
       example: "/api/status?requestId=req_1733689720000"
@@ -108,12 +107,12 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify(mockReply)
       });
 
-      return res.status(patchRes.ok ? 200 : 502).json({
+      return sendJson(res, patchRes.ok ? 200 : 502, {
         success: patchRes.ok,
         simulated: true
       });
     } catch (err) {
-      return res.status(500).json({ success: false, error: err.message });
+      return sendJson(res, 500, { success: false, error: err.message });
     }
   }
 
@@ -124,7 +123,7 @@ module.exports = async function handler(req, res) {
 
     const rtdbRes = await fetch(targetUrl, { cache: "no-store" });
     if (!rtdbRes.ok) {
-      return res.status(502).json({
+      return sendJson(res, 502, {
         success: false,
         error: `RTDB fetch failed with HTTP ${rtdbRes.status}`
       });
@@ -132,7 +131,7 @@ module.exports = async function handler(req, res) {
 
     const rawData = await rtdbRes.json();
     if (!rawData) {
-      return res.status(404).json({
+      return sendJson(res, 404, {
         success: false,
         requestId,
         error: "Tracking request not found."
@@ -142,7 +141,7 @@ module.exports = async function handler(req, res) {
     const normalized = normalizeReply(rawData, requestId, rawData.imei);
     return res.status(200).json(normalized);
   } catch (err) {
-    return res.status(500).json({
+    return sendJson(res, 500, {
       success: false,
       error: err.message || "Internal server error"
     });

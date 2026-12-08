@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: imei2number
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: RTDB_BASE_URL
+        sync: false
+      - key: RTDB_OWNER
+        value: gsmanwarul
+      - key: RTDB_SIGNATURE
+        value: Development by TOXIC
+      - key: WEBSITE_NAME
+        value: IMEI TrackPro
+      - key: DEVELOPER_NAME
+        value: https://t.me/BotXHere
+      - key: CREDIT_HANDLE
+        value: "@TOXIC_ADMINN"
+      - key: DEVELOPER_HANDLE
+        value: "@BotXHere"
+      - key: OWNER_HANDLE
+        value: "@botadminshere"
+      - key: DM_HANDLE
+        value: "@FindToMyName"
+      - key: DM_URL
+        value: https://t.me/FindToMyName
+      - key: ALLOWED_ORIGIN
+        value: "*"
+      - key: DEFAULT_ACTIVATION_DATE
+        value: 12-03-2025
+      - key: POLL_INTERVAL_MS
+        value: "750"
+      - key: MAX_WAIT_MS
+        value: "90000"
+      - key: ENABLE_SIMULATOR
+        value: "false"
+      - key: API_KEY
+        sync: false

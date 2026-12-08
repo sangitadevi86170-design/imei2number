@@ -1644,9 +1644,17 @@
       </div>
 
       <div class="form-group">
+        <label class="form-label" for="cfg-api-key">API Access Key (if enabled on server)</label>
+        <div class="input-wrapper" style="margin-top:6px;">
+          <input type="password" id="cfg-api-key" class="custom-input" style="padding-left:14px;" placeholder="Enter API key if server requires x-api-key">
+        </div>
+        <div class="validation-hint">Saved locally in browser and sent via x-api-key header.</div>
+      </div>
+
+      <div class="form-group">
         <label class="form-label">Backend API Mode</label>
         <div style="font-family:var(--font-mono); font-size:0.78rem; background:var(--bg-tertiary); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--card-border); word-break:break-all; color:var(--accent-cyan);">
-          Secured via Vercel Serverless API (.env protected)
+          Secured via Node.js Backend API (.env protected)
         </div>
       </div>
 
@@ -1710,11 +1718,26 @@
     };
 
     // Active Settings (synced with localStorage)
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlApiKey = urlParams.get("apikey") || urlParams.get("api_key") || "";
+    if (urlApiKey) {
+      localStorage.setItem("imei_api_key", urlApiKey.trim());
+    }
+
     const settings = {
       websiteName: localStorage.getItem("imei_cfg_website_name") || CONFIG.DEFAULT_WEBSITE_NAME,
       developerName: localStorage.getItem("imei_cfg_dev_name") || CONFIG.DEFAULT_DEVELOPER_NAME,
+      apiKey: localStorage.getItem("imei_api_key") || "",
       theme: localStorage.getItem("imei_theme") || "dark"
     };
+
+    function getApiHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (settings.apiKey) {
+        headers["x-api-key"] = settings.apiKey;
+      }
+      return headers;
+    }
 
     /**
      * State Machine for Tracking Process
@@ -1860,15 +1883,19 @@
 
       try {
         const pingUrl = `/api/status?ping=1&websiteName=${encodeURIComponent(settings.websiteName)}&developerName=${encodeURIComponent(settings.developerName)}`;
-        const apiRes = await fetch(pingUrl, { cache: "no-store" });
+        const apiRes = await fetch(pingUrl, { cache: "no-store", headers: getApiHeaders() });
         const pingData = await apiRes.json().catch(() => ({}));
         if (apiRes.ok && pingData.connected) {
           dot.className = "status-dot connected";
           label.textContent = "API & RTDB Connected";
-          document.getElementById("rtdb-status-pill").title = "Connected via Secure Vercel API";
+          document.getElementById("rtdb-status-pill").title = "Connected via Protected Backend API";
           return true;
         }
         dot.className = "status-dot";
+        if (apiRes.status === 401) {
+          label.textContent = "API Key Required (⚙️)";
+          return false;
+        }
         label.textContent = pingData.error ? "API Env Needed" : `API Error (${apiRes.status})`;
         return false;
       } catch (err) {
@@ -1893,7 +1920,7 @@
       };
     }
 
-    // Step 2: Outgoing Request via Secure Vercel API
+    // Step 2: Outgoing Request via Protected Backend API
     async function startTrackingPipeline() {
       if (trackerState.isTracking) return;
 
@@ -1903,7 +1930,7 @@
       }
 
       if (location.protocol === "file:") {
-        showToast("Please deploy on Vercel or run 'vercel dev' to use the protected API.", "warning");
+        showToast("Please run 'node server.js' or deploy on Render to use the protected API.", "warning");
         return;
       }
 
@@ -1929,10 +1956,10 @@
       showProcessingUI(requestId);
 
       try {
-        updatePipelineStage(1, "Dispatching request via Vercel API...", "active");
+        updatePipelineStage(1, "Dispatching request via Backend API...", "active");
         const apiRes = await fetch("/api/track", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: getApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
             imei: cleanImei,
             activationDate,
@@ -1942,6 +1969,12 @@
         });
 
         const apiJson = await apiRes.json().catch(() => ({}));
+        if (apiRes.status === 401) {
+          resetToInitialState();
+          showToast("API Key required! Enter your key in Settings (⚙️).", "warning");
+          document.getElementById("btn-open-settings").click();
+          return;
+        }
         if (!apiRes.ok) {
           throw new Error(apiJson.error || `API failed (${apiRes.status})`);
         }
@@ -1965,14 +1998,15 @@
 
     function startApiPollingListener(requestId) {
       startCountdownTimer();
-      updatePipelineStage(2, "Vercel Secure Stream Active", "complete");
+      updatePipelineStage(2, "Protected Backend Stream Active", "complete");
       updatePipelineStage(3, "API Polling Engine (750ms)", "active");
 
       trackerState.pollingInterval = setInterval(async () => {
         if (!trackerState.isTracking) return;
         try {
           const res = await fetch(`/api/status?requestId=${encodeURIComponent(requestId)}`, {
-            cache: "no-store"
+            cache: "no-store",
+            headers: getApiHeaders()
           });
           if (res.ok) {
             const payload = await res.json();
@@ -2336,7 +2370,7 @@ Developed by ${settings.developerName} | RTDB: gsmanwarul
       try {
         const res = await fetch("/api/status?simulate=1", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: getApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
             requestId: trackerState.activeRequestId,
             imei: trackerState.activeImei,
@@ -2614,6 +2648,7 @@ Developed by ${settings.developerName} | RTDB: gsmanwarul
       document.getElementById("btn-open-settings").addEventListener("click", () => {
         document.getElementById("cfg-website-name").value = settings.websiteName;
         document.getElementById("cfg-dev-name").value = settings.developerName;
+        document.getElementById("cfg-api-key").value = settings.apiKey;
         modal.classList.add("active");
       });
 
@@ -2624,17 +2659,25 @@ Developed by ${settings.developerName} | RTDB: gsmanwarul
       document.getElementById("btn-reset-settings").addEventListener("click", () => {
         document.getElementById("cfg-website-name").value = CONFIG.DEFAULT_WEBSITE_NAME;
         document.getElementById("cfg-dev-name").value = CONFIG.DEFAULT_DEVELOPER_NAME;
+        document.getElementById("cfg-api-key").value = "";
       });
 
       document.getElementById("btn-save-settings").addEventListener("click", () => {
         const newWeb = document.getElementById("cfg-website-name").value.trim() || CONFIG.DEFAULT_WEBSITE_NAME;
         const newDev = document.getElementById("cfg-dev-name").value.trim() || CONFIG.DEFAULT_DEVELOPER_NAME;
+        const newApiKey = document.getElementById("cfg-api-key").value.trim();
 
         settings.websiteName = newWeb;
         settings.developerName = newDev;
+        settings.apiKey = newApiKey;
 
         localStorage.setItem("imei_cfg_website_name", newWeb);
         localStorage.setItem("imei_cfg_dev_name", newDev);
+        if (newApiKey) {
+          localStorage.setItem("imei_api_key", newApiKey);
+        } else {
+          localStorage.removeItem("imei_api_key");
+        }
 
         applyBranding();
         ensureRtdbIdentity(); // Update RTDB identity with new branding
