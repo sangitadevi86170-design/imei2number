@@ -18,6 +18,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") {
     return sendJson(res, 405, {
       success: false,
+      status: "METHOD_NOT_ALLOWED",
       error: "Method not allowed. Use GET or POST."
     });
   }
@@ -69,6 +70,7 @@ module.exports = async function handler(req, res) {
   if (!/^[a-zA-Z0-9_-]{4,64}$/.test(requestId)) {
     return sendJson(res, 400, {
       success: false,
+      status: "INVALID_INPUT",
       error: "Invalid or missing requestId.",
       example: "/api/status?requestId=req_1733689720000"
     });
@@ -133,6 +135,7 @@ module.exports = async function handler(req, res) {
     if (!rawData) {
       return sendJson(res, 404, {
         success: false,
+        status: "NOT_FOUND",
         requestId,
         error: "Tracking request not found."
       });

@@ -1,5 +1,6 @@
 const {
   getConfig,
+  getMeta,
   sendJson,
   setCorsHeaders,
   requireRtdbUrl,
@@ -22,6 +23,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") {
     return sendJson(res, 405, {
       success: false,
+      status: "METHOD_NOT_ALLOWED",
       error: "Method not allowed. Use GET or POST."
     });
   }
@@ -39,6 +41,7 @@ module.exports = async function handler(req, res) {
   if (!/^\d{15}$/.test(cleanImei)) {
     return sendJson(res, 400, {
       success: false,
+      status: "INVALID_INPUT",
       error: "Invalid IMEI. Exactly 15 numeric digits are required.",
       example: "/api/track?imei=354123098765432"
     });
@@ -64,7 +67,7 @@ module.exports = async function handler(req, res) {
       .trim() || cfg.DEFAULT_DEVELOPER_NAME;
 
   // Wait by default so opening /api/track?imei=...&apikey=... returns the full SUCCESS JSON directly.
-  // Pass wait=false / wait=0 (used by live radar UI) to return requestId immediately.
+  // Pass wait=false / wait=0 to return requestId immediately.
   const waitParam = req.query.wait !== undefined ? req.query.wait : body.wait;
   const shouldWait =
     waitParam === undefined ||
@@ -73,13 +76,14 @@ module.exports = async function handler(req, res) {
       waitParam !== "0" &&
       waitParam !== 0);
 
-  const requestId = "req_" + Date.now();
+  const startedAt = Date.now();
+  const requestId = "req_" + startedAt;
 
   const outgoingPayload = {
     requestId,
     imei: cleanImei,
     status: "PENDING",
-    timestamp: Date.now(),
+    timestamp: startedAt,
     activationDate,
     rtdbSignature: cfg.RTDB_SIGNATURE,
     developedBy: developerName
@@ -98,6 +102,7 @@ module.exports = async function handler(req, res) {
     if (!putResponse.ok) {
       return sendJson(res, 502, {
         success: false,
+        status: "UPSTREAM_ERROR",
         error: `RTDB dispatch failed with HTTP ${putResponse.status}`
       });
     }
@@ -109,7 +114,12 @@ module.exports = async function handler(req, res) {
         const pollRes = await fetch(targetUrl, { cache: "no-store" });
         if (pollRes.ok) {
           const pollData = await pollRes.json();
-          const normalized = normalizeReply(pollData, requestId, cleanImei);
+          const normalized = normalizeReply(
+            pollData,
+            requestId,
+            cleanImei,
+            startedAt
+          );
           if (
             normalized &&
             (normalized.status === "SUCCESS" || normalized.status === "FAILED")
@@ -122,18 +132,21 @@ module.exports = async function handler(req, res) {
 
     return sendJson(res, 202, {
       success: true,
+      status: "PENDING",
       requestId,
       imei: cleanImei,
-      status: "PENDING",
+      responseTime: `${((Date.now() - startedAt) / 1000).toFixed(2)}s`,
+      timestamp: new Date(startedAt).toISOString(),
       statusUrl: `/api/status?requestId=${encodeURIComponent(requestId)}`,
-      message:
-        "Tracking request dispatched. Poll statusUrl every 1s for up to 90s.",
-      developedBy: developerName,
-      rtdbSignature: cfg.RTDB_SIGNATURE
+      message: shouldWait
+        ? "Responder timed out. Poll statusUrl to check for late reply."
+        : "Tracking request dispatched. Poll statusUrl every 1s for up to 90s.",
+      meta: getMeta({ rtdbSignature: cfg.RTDB_SIGNATURE, developedBy: developerName })
     });
   } catch (err) {
     return sendJson(res, 500, {
       success: false,
+      status: "ERROR",
       error: err.message || "Internal server error"
     });
   }

@@ -28,7 +28,7 @@ function loadLocalEnv() {
       }
     }
   } catch (e) {
-    // Ignore local env read issues in restricted serverless sandboxes
+    // Ignore local env read issues in restricted sandboxes
   }
 }
 
@@ -63,6 +63,14 @@ function getCredits() {
   };
 }
 
+function getMeta(rawData) {
+  const cfg = getConfig();
+  return {
+    rtdbSignature: (rawData && rawData.rtdbSignature) || cfg.RTDB_SIGNATURE,
+    developedBy: (rawData && rawData.developedBy) || cfg.DEFAULT_DEVELOPER_NAME
+  };
+}
+
 function sendJson(res, statusCode, payload) {
   return res.status(statusCode).json({
     ...payload,
@@ -84,6 +92,7 @@ function requireRtdbUrl(res) {
   if (!RTDB_BASE_URL) {
     sendJson(res, 500, {
       success: false,
+      status: "ERROR",
       error:
         "Server configuration missing: set RTDB_BASE_URL in .env or Environment Variables."
     });
@@ -103,6 +112,7 @@ function checkApiKey(req, res) {
   if (providedKey !== API_KEY) {
     sendJson(res, 401, {
       success: false,
+      status: "UNAUTHORIZED",
       error: "Unauthorized. Valid API key required.",
       contact: `DM ${DM_HANDLE} for API access`
     });
@@ -122,7 +132,7 @@ async function ensureRtdbIdentity(websiteName, developerName) {
     rtdbSignature: cfg.RTDB_SIGNATURE,
     websiteName: websiteName || cfg.DEFAULT_WEBSITE_NAME,
     websiteDeveloper: developerName || cfg.DEFAULT_DEVELOPER_NAME,
-    mode: "No-Login Direct Web Tracker"
+    mode: "No-Login Direct API"
   };
 
   const response = await fetch(`${cfg.RTDB_BASE_URL}/rtdb_identity.json`, {
@@ -134,15 +144,36 @@ async function ensureRtdbIdentity(websiteName, developerName) {
   return response.ok;
 }
 
-function normalizeReply(rawData, fallbackRequestId, fallbackImei) {
+function cleanObject(obj) {
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== null && v !== undefined && v !== "") {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function formatDeviceName(brand, model) {
+  const b = (brand || "").toString().trim();
+  const m = (model || "").toString().trim();
+  if (b && m) {
+    return m.toLowerCase().startsWith(b.toLowerCase()) ? m : `${b} ${m}`;
+  }
+  return b || m || null;
+}
+
+function normalizeReply(rawData, fallbackRequestId, fallbackImei, startedAt) {
   if (!rawData || typeof rawData !== "object") return null;
 
-  const cfg = getConfig();
   const status = (rawData.status || "PENDING").toString().toUpperCase();
   const requestId = rawData.requestId || fallbackRequestId || null;
   const imei = rawData.imei || fallbackImei || null;
 
-  const data = {
+  const brand = rawData.brand || rawData.make || rawData.deviceBrand || null;
+  const model = rawData.model || rawData.deviceModel || rawData.device_model || null;
+
+  const data = cleanObject({
     activeNumber:
       rawData.activeNumber ||
       rawData.active_number ||
@@ -156,8 +187,6 @@ function normalizeReply(rawData, fallbackRequestId, fallbackImei) {
       rawData.network_carrier ||
       rawData.telecom ||
       null,
-    brand: rawData.brand || rawData.make || rawData.deviceBrand || null,
-    model: rawData.model || rawData.deviceModel || rawData.device_model || null,
     circle:
       rawData.circle ||
       rawData.telecomCircle ||
@@ -169,32 +198,55 @@ function normalizeReply(rawData, fallbackRequestId, fallbackImei) {
       rawData.network_type ||
       rawData.generation ||
       null,
+    device: formatDeviceName(brand, model),
+    brand,
+    model,
     imsiMasked: rawData.imsi || rawData.imsiMasked || null,
     activationDate:
       rawData.activationDate ||
       rawData.activation_date ||
       rawData.date ||
       null
-  };
+  });
 
-  return {
+  const tsNum = Number(rawData.timestamp);
+  const timestamp = Number.isFinite(tsNum) && tsNum > 0
+    ? new Date(tsNum).toISOString()
+    : new Date().toISOString();
+
+  const responseTime =
+    startedAt && Number.isFinite(startedAt)
+      ? `${((Date.now() - startedAt) / 1000).toFixed(2)}s`
+      : undefined;
+
+  const defaultMessage =
+    status === "SUCCESS"
+      ? "IMEI lookup completed successfully"
+      : status === "FAILED"
+      ? "IMEI lookup failed"
+      : "Request is being processed";
+
+  const response = {
     success: status === "SUCCESS",
+    status,
     requestId,
     imei,
-    status,
-    timestamp: rawData.timestamp || null,
-    data: status === "SUCCESS" ? data : null,
-    message: rawData.message || rawData.error || rawData.note || null,
-    developedBy: rawData.developedBy || cfg.DEFAULT_DEVELOPER_NAME,
-    rtdbSignature: rawData.rtdbSignature || cfg.RTDB_SIGNATURE,
+    ...(responseTime ? { responseTime } : {}),
+    timestamp,
+    ...(status === "SUCCESS" ? { data } : {}),
+    message: rawData.message || rawData.error || rawData.note || defaultMessage,
+    meta: getMeta(rawData),
     credits: getCredits()
   };
+
+  return response;
 }
 
 module.exports = {
   loadLocalEnv,
   getConfig,
   getCredits,
+  getMeta,
   sendJson,
   setCorsHeaders,
   requireRtdbUrl,

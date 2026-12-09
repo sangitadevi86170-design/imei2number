@@ -48,7 +48,7 @@ function attachHelpers(res) {
     if (!res.headersSent) {
       res.setHeader("Content-Type", "application/json; charset=utf-8");
     }
-    res.end(JSON.stringify(obj));
+    res.end(JSON.stringify(obj, null, 2));
     return res;
   };
   return res;
