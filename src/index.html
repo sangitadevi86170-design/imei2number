@@ -1294,7 +1294,7 @@
             <h1 id="ui-website-name">IMEI TrackPro</h1>
             <div class="developer-badge">
               <span>Developed by</span>
-              <span class="dev-name" id="ui-dev-name">gsmanwarul</span>
+              <span class="dev-name" id="ui-dev-name">TOXIC</span>
             </div>
           </div>
         </a>
@@ -1331,7 +1331,7 @@
     <!-- Quick Disclaimer Banner -->
     <div class="disclaimer-banner" id="disclaimer-banner">
       <div>
-        <strong>Direct No-Login Web Tracker:</strong> Powered by Private Firebase RTDB (<code style="font-family:var(--font-mono); color:var(--accent-cyan);">gsmanwarul</code> backbone). Real-time GSMA HLR/VLR mobile detection without authentication barriers.
+        <strong>Direct No-Login Web Tracker:</strong> Powered by Private Firebase RTDB (<code style="font-family:var(--font-mono); color:var(--accent-cyan);">TOXIC</code> backbone). Real-time GSMA HLR/VLR mobile detection without authentication barriers.
       </div>
       <button class="btn-close-banner" id="btn-close-banner" title="Dismiss Notice">&times;</button>
     </div>
@@ -1348,7 +1348,7 @@
             <span>Live IMEI Query Terminal</span>
           </h2>
           <div class="badge-signature" id="ui-badge-signature">
-            RTDB: gsmanwarul
+            RTDB: TOXIC
           </div>
         </div>
 
@@ -1554,7 +1554,7 @@
           <!-- Report Actions & Developed By Stamp -->
           <div class="report-actions-row">
             <div class="report-stamp" id="ui-report-stamp">
-              Developed by gsmanwarul | RTDB: gsmanwarul
+              Developed by TOXIC | RTDB: TOXIC
             </div>
             <div class="report-buttons">
               <button class="btn-secondary" id="btn-copy-report">
@@ -1606,7 +1606,7 @@
             IMEI TrackPro
           </div>
           <div class="footer-stamp" id="ui-footer-stamp">
-            Developed by gsmanwarul | RTDB Backbone: gsmanwarul
+            Developed by TOXIC | RTDB Backbone: TOXIC
           </div>
         </div>
 
@@ -1638,7 +1638,7 @@
       <div class="form-group">
         <label class="form-label" for="cfg-dev-name">Developer / Builder Brand Name</label>
         <div class="input-wrapper" style="margin-top:6px;">
-          <input type="text" id="cfg-dev-name" class="custom-input" style="padding-left:14px;" value="gsmanwarul">
+          <input type="text" id="cfg-dev-name" class="custom-input" style="padding-left:14px;" value="TOXIC">
         </div>
         <div class="validation-hint">Stamped on UI, Outgoing Payloads, and Reports.</div>
       </div>
@@ -1710,8 +1710,8 @@
     const CONFIG = {
       DEFAULT_WEBSITE_NAME: "__ENV_WEBSITE_NAME__",
       DEFAULT_DEVELOPER_NAME: "__ENV_DEVELOPER_NAME__",
-      RTDB_SIGNATURE: "Development by gsmanwarul",
-      RTDB_OWNER: "gsmanwarul",
+      RTDB_SIGNATURE: "Development by TOXIC",
+      RTDB_OWNER: "TOXIC",
       DM_HANDLE: "__ENV_DM_HANDLE__",
       MAX_TIMEOUT_SECONDS: 90,
       POLLING_INTERVAL_MS: 750
@@ -1843,10 +1843,10 @@
       document.getElementById("ui-dev-name").textContent = settings.developerName;
       
       // Signatures
-      document.getElementById("ui-badge-signature").textContent = `RTDB: gsmanwarul`;
-      document.getElementById("ui-report-stamp").textContent = `Developed by ${settings.developerName} | RTDB: gsmanwarul`;
+      document.getElementById("ui-badge-signature").textContent = `RTDB: TOXIC`;
+      document.getElementById("ui-report-stamp").textContent = `Developed by ${settings.developerName} | RTDB: TOXIC`;
       document.getElementById("ui-footer-title").textContent = settings.websiteName;
-      document.getElementById("ui-footer-stamp").textContent = `Developed by ${settings.developerName} | RTDB Backbone: gsmanwarul`;
+      document.getElementById("ui-footer-stamp").textContent = `Developed by ${settings.developerName} | RTDB Backbone: TOXIC`;
     }
 
     /**
@@ -2191,7 +2191,7 @@
       document.getElementById("res-status-badge").textContent = data.status;
 
       // Update stamp
-      document.getElementById("ui-report-stamp").textContent = `Developed by ${settings.developerName} | RTDB: gsmanwarul`;
+      document.getElementById("ui-report-stamp").textContent = `Developed by ${settings.developerName} | RTDB: TOXIC`;
     }
 
     function resetToInitialState() {
@@ -2204,7 +2204,7 @@
 
     /**
      * ========================================================================
-     * 7. REPORT EXPORT (Copy & Download stamped with Developed by [NAME] | RTDB: gsmanwarul)
+     * 7. REPORT EXPORT (Copy & Download stamped with Developed by [NAME] | RTDB: TOXIC)
      * ========================================================================
      */
     function generateFormattedReport(data) {
@@ -2230,7 +2230,7 @@ Device Brand      : ${data.brand}
 Device Model      : ${data.model}
 
 ====================================================================
-Developed by ${settings.developerName} | RTDB: gsmanwarul
+Developed by ${settings.developerName} | RTDB: TOXIC
 ====================================================================`;
     }
 

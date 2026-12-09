@@ -10,7 +10,7 @@ services:
       - key: RTDB_BASE_URL
         sync: false
       - key: RTDB_OWNER
-        value: gsmanwarul
+        value: TOXIC
       - key: RTDB_SIGNATURE
         value: Development by TOXIC
       - key: WEBSITE_NAME

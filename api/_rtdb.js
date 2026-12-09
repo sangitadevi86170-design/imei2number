@@ -37,10 +37,10 @@ loadLocalEnv();
 function getConfig() {
   return {
     RTDB_BASE_URL: (process.env.RTDB_BASE_URL || "").replace(/\/+$/, ""),
-    RTDB_OWNER: process.env.RTDB_OWNER || "gsmanwarul",
-    RTDB_SIGNATURE: process.env.RTDB_SIGNATURE || "Development by gsmanwarul",
+    RTDB_OWNER: process.env.RTDB_OWNER || "TOXIC",
+    RTDB_SIGNATURE: process.env.RTDB_SIGNATURE || "Development by TOXIC",
     DEFAULT_WEBSITE_NAME: process.env.WEBSITE_NAME || "IMEI TrackPro",
-    DEFAULT_DEVELOPER_NAME: process.env.DEVELOPER_NAME || "gsmanwarul",
+    DEFAULT_DEVELOPER_NAME: process.env.DEVELOPER_NAME || "TOXIC",
     CREDIT_HANDLE: process.env.CREDIT_HANDLE || "@TOXIC_ADMINN",
     DEVELOPER_HANDLE: process.env.DEVELOPER_HANDLE || "@BotXHere",
     OWNER_HANDLE: process.env.OWNER_HANDLE || "@botadminshere",
