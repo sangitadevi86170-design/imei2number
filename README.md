@@ -1,34 +1,31 @@
-# IMEI TrackPro — Protected IMEI-to-Mobile Tracker & REST API
+# IMEI TrackPro — Pure Node.js REST API
 
-A complete, zero-dependency Node.js Web Application & REST API powered by a private Firebase Realtime Database (RTDB) backbone — designed for one-click deployment on **Render**.
+A lightweight, zero-dependency Node.js REST API for IMEI-to-Mobile lookup powered by a private Firebase Realtime Database (RTDB) backbone — built for **Render**.
 
 ---
 
-## 📁 Clean Project Structure
+## 📁 Project Structure
 
 ```
 ├── server.js               # Node.js HTTP server (Render entrypoint)
-├── index.html              # Protected production UI (encoded + @FindToMyName guard)
 ├── api/
 │   ├── _rtdb.js            # .env config loader, auth, RTDB & alias normalizer
-│   ├── track.js            # GET/POST /api/track endpoint (supports 90s ?wait=true)
-│   └── status.js           # GET /api/status endpoint
+│   ├── track.js            # GET/POST /api/track (auto-waits up to 90s)
+│   └── status.js           # GET /api/status
 ├── render.yaml             # Render Web Service blueprint
 ├── package.json            # Start script (node server.js) & Node >=18 engine
 ├── .env.example            # Environment variables template
 ├── .gitignore              # Keeps .env & private files out of Git
-├── src/index.html          # Editable source UI
-├── build-protected.js      # Rebuilds protected index.html from src/index.html
 ├── database.rules.json     # Firebase RTDB security rules
-└── README.md               # Documentation & deployment guide
+└── README.md               # API & deployment guide
 ```
 
 ---
 
 ## 🌐 REST API Endpoints
 
-### 1. Start Tracking (`GET` or `POST /api/track`)
-- **Direct Auto-Wait Mode (Default — waits up to 90s and returns full `SUCCESS` JSON directly):**
+### 1. Track IMEI (`GET` or `POST /api/track`)
+- **Direct Auto-Wait Mode (Default — waits up to 90s and returns full `SUCCESS` JSON):**
   ```http
   GET /api/track?imei=354123098765432&apikey=YOUR_KEY
   ```
@@ -41,14 +38,6 @@ A complete, zero-dependency Node.js Web Application & REST API powered by a priv
 ```http
 GET /api/status?requestId=req_1733689720000&apikey=YOUR_KEY
 ```
-Every response includes normalized telecom details plus `"credits"`:
-```json
-"credits": {
-  "credit": "@TOXIC_ADMINN",
-  "developer": "@BotXHere",
-  "owner": "@botadminshere"
-}
-```
 
 ### 3. Health Check (`GET /healthz`)
 Returns `200 OK` JSON for Render health monitoring.
@@ -57,24 +46,12 @@ Returns `200 OK` JSON for Render health monitoring.
 
 ## 🚀 Deploy on Render
 
-1. Push this repository to GitHub (`.env` is automatically ignored).
+1. Push this repository to GitHub (`.env` is ignored).
 2. Open [Render Dashboard](https://dashboard.render.com) → **New + → Web Service** → select your repository.
 3. Settings:
    - **Runtime:** `Node`
-   - **Build Command:** *(leave empty)*
+   - **Build Command:** `npm install` *(or leave empty)*
    - **Start Command:** `node server.js`
    - **Health Check Path:** `/healthz`
 4. Under **Environment → Add from .env**, paste your variables from `.env` (including `RTDB_BASE_URL` and `API_KEY`).
 5. Click **Create Web Service**.
-
----
-
-## 💻 Local Run & Rebuilding UI
-
-```bash
-# Run locally with .env
-node server.js
-
-# Rebuild protected index.html after editing src/index.html
-node build-protected.js
-```

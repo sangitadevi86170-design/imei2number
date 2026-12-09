@@ -1,7 +1,5 @@
 const http = require("http");
-const fs = require("fs");
-const path = require("path");
-const { loadLocalEnv, sendJson } = require("./api/_rtdb");
+const { loadLocalEnv, getConfig, sendJson } = require("./api/_rtdb");
 
 loadLocalEnv();
 
@@ -10,7 +8,6 @@ const statusHandler = require("./api/status");
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
-const INDEX_PATH = path.join(__dirname, "index.html");
 
 function parseJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -64,14 +61,26 @@ const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     const pathname = reqUrl.pathname;
 
-    // Build Express-like req.query
     const query = {};
     for (const [k, v] of reqUrl.searchParams.entries()) {
       query[k] = v;
     }
     req.query = query;
 
-    // Health check for Render
+    if (pathname === "/") {
+      const cfg = getConfig();
+      return sendJson(res, 200, {
+        ok: true,
+        service: cfg.DEFAULT_WEBSITE_NAME,
+        message: `Private IMEI API - DM ${cfg.DM_HANDLE} for access`,
+        endpoints: {
+          track: "/api/track?imei=15_DIGIT_IMEI&apikey=YOUR_KEY",
+          status: "/api/status?requestId=req_...&apikey=YOUR_KEY",
+          health: "/healthz"
+        }
+      });
+    }
+
     if (pathname === "/health" || pathname === "/healthz") {
       return sendJson(res, 200, {
         ok: true,
@@ -80,7 +89,6 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // API Routes
     if (pathname === "/api/track") {
       req.body = await parseJsonBody(req);
       return await trackHandler(req, res);
@@ -89,20 +97,6 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/status") {
       req.body = await parseJsonBody(req);
       return await statusHandler(req, res);
-    }
-
-    // Serve Protected Frontend
-    if (pathname === "/" || pathname === "/index.html") {
-      const html = fs.readFileSync(INDEX_PATH, "utf8");
-      res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-cache",
-        "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "DENY",
-        "Referrer-Policy": "no-referrer",
-        "X-Source-Code-Notice": "Protected - DM @FindToMyName for source code"
-      });
-      return res.end(html);
     }
 
     return sendJson(res, 404, {
@@ -123,7 +117,7 @@ server.headersTimeout = 65000;
 
 if (require.main === module) {
   server.listen(PORT, HOST, () => {
-    console.log(`IMEI TrackPro Server running on http://${HOST}:${PORT}`);
+    console.log(`IMEI TrackPro API running on http://${HOST}:${PORT}`);
   });
 }
 
